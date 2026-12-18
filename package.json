@@ -1,0 +1,19 @@
+{
+  "name": "voice-float",
+  "version": "1.0.0",
+  "description": "Always-on-top local SenseVoice dictation window",
+  "license": "MIT",
+  "author": "inkball",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/inkball/voice-float.git"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron --ozone-platform=x11 ."
+  },
+  "dependencies": {
+    "electron": "45.8.1",
+    "sherpa-onnx-node": "1.13.8"
+  }
+}

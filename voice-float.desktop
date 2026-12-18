@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=语音输入悬浮窗
+Comment=本地 SenseVoice 语音听写悬浮窗
+Exec=/absolute/path/to/voice-float/launch.sh
+Icon=/absolute/path/to/voice-float/icon.png
+Terminal=false
+Categories=Utility;
+StartupNotify=false

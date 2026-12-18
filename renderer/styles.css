@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
+  --ink: #16324f;
+  --line: #dbe7fb;
+  --bad: #ef4444;
+  --font: "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  font-family: var(--font);
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 6px;
+  -webkit-app-region: drag;
+}
+
+button {
+  -webkit-app-region: no-drag;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.capsule {
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: none;
+  width: 136px;
+  height: 50px;
+  padding: 0 8px;
+  border-radius: 25px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.16);
+}
+
+.record-btn,
+.copy-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--blue-600);
+  color: #ffffff;
+  transition: background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+}
+
+.record-btn:hover:not(:disabled),
+.copy-btn:hover:not(:disabled) { background: var(--blue-700); }
+
+.record-btn:active:not(:disabled),
+.copy-btn:active:not(:disabled) { transform: scale(0.94); }
+
+.record-btn:disabled,
+.copy-btn:disabled { cursor: default; }
+
+.record-btn:not(.busy):disabled,
+.copy-btn:disabled { opacity: 0.38; }
+
+.icon { display: grid; place-items: center; }
+.icon svg { width: 22px; height: 22px; display: block; }
+
+.icon-stop, .icon-check { display: none; }
+
+.record-btn.recording .icon-mic { display: none; }
+.record-btn.recording .icon-stop { display: block; }
+
+.record-btn.recording::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.45);
+  animation: pulse 1.5s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.92); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+.spinner {
+  display: none;
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  animation: spin 0.8s linear infinite;
+}
+
+.record-btn.busy .icon { visibility: hidden; }
+.record-btn.busy .spinner { display: block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.capsule.failed,
+.record-btn.failed { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5); }
+
+.copy-btn .icon svg { width: 20px; height: 20px; }
+.copy-btn.copied .icon-copy { display: none; }
+.copy-btn.copied .icon-check { display: block; }
+
+#text {
+  display: none;
+  width: 308px;
+  margin-top: 8px;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid #dbe7fb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 42, 68, 0.12);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.65;
+  outline: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  user-select: text;
+  -webkit-app-region: no-drag;
+}
+
+#text.visible { display: block; }
+
+#text:focus { border-color: #9cc0fa; }
+
+#text::-webkit-scrollbar { width: 0; height: 0; }
