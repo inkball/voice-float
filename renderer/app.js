@@ -21,6 +21,7 @@ let appState = 'loading' // loading | ready | recording | transcribing | error
 let recording = null
 let lastError = ''
 let resizeQueued = false
+let displayedLevel = 0
 
 /* ---------------- layout ---------------- */
 
@@ -129,6 +130,7 @@ async function startRecording() {
       samples: 0,
       sampleRate: context.sampleRate,
       startedAt: Date.now(),
+      level: 0,
     }
 
     node.port.onmessage = (event) => {
@@ -136,6 +138,7 @@ async function startRecording() {
       if (!(chunk instanceof Float32Array) || !recording) return
       recording.chunks.push(chunk)
       recording.samples += chunk.length
+      updateLevel(chunk)
       if (Date.now() - recording.startedAt >= MAX_RECORDING_MS) void stopRecording()
     }
 
@@ -146,6 +149,7 @@ async function startRecording() {
     }
 
     appState = 'recording'
+    displayedLevel = 0
     render()
   } catch (error) {
     for (const track of stream.getTracks()) track.stop()
@@ -153,6 +157,18 @@ async function startRecording() {
     render()
     flashFailure('录音初始化失败')
   }
+}
+
+function updateLevel(chunk) {
+  let sum = 0
+  for (let i = 0; i < chunk.length; i += 1) sum += chunk[i] * chunk[i]
+  const rms = Math.sqrt(sum / chunk.length)
+  const db = 20 * Math.log10(rms + 1e-7)
+  // -55 dB 视为静音，-12 dB 视为满格；说话音量在这之间连续变化。
+  const target = Math.min(1, Math.max(0, (db + 55) / 43))
+  const smoothing = target > displayedLevel ? 0.55 : 0.18
+  displayedLevel += (target - displayedLevel) * smoothing
+  els.record.style.setProperty('--level', displayedLevel.toFixed(3))
 }
 
 function resample(input, fromRate, toRate) {
@@ -184,6 +200,8 @@ async function stopRecording() {
   if (appState !== 'recording' || !recording) return
   const current = recording
   recording = null
+  displayedLevel = 0
+  els.record.style.setProperty('--level', '0')
   appState = 'transcribing'
   render()
 
